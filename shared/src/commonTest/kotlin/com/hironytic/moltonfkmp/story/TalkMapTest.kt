@@ -84,6 +84,31 @@ class TalkMapTest {
     }
 
     @Test
+    fun getSpeechCount_countsPerDayPerSpeakerAndPerTalkType() {
+        val g1 = talk("g1", talkNo = 1, time = 0)
+        val j1 = talk("j1", talkNo = 2, time = 1).copy(avatarId = "jacob")
+        val g2 = talk("g2", talkNo = 3, time = 2)
+        val gw = talk("gw", talkNo = 4, time = 3).copy(talkType = TalkType.WOLF)
+        val j2 = talk("j2", talkNo = 5, time = 4).copy(avatarId = "jacob")
+        val nextDay = talk("g3", talkNo = 6, time = 0)
+
+        val talkMap = createTalkMap(
+            story(
+                Period(PeriodType.PROGRESS, day = 1, elements = listOf(g1, j1, g2, gw, j2)),
+                Period(PeriodType.PROGRESS, day = 2, elements = listOf(nextDay)),
+            )
+        )
+
+        assertEquals(1, talkMap.getSpeechCount(1, "g1"))
+        assertEquals(2, talkMap.getSpeechCount(1, "g2"))
+        assertEquals(1, talkMap.getSpeechCount(1, "j1"))
+        assertEquals(2, talkMap.getSpeechCount(1, "j2"))
+        assertEquals(1, talkMap.getSpeechCount(1, "gw"))
+        assertEquals(1, talkMap.getSpeechCount(2, "g3"))
+        assertNull(talkMap.getSpeechCount(1, "unknown"))
+    }
+
+    @Test
     fun nullTalkMap_returnsNothing() {
         val talkMap = nullTalkMap()
         assertNull(talkMap.getTalkByTalkNo(1))

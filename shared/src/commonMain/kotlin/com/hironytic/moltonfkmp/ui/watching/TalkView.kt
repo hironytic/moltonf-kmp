@@ -66,6 +66,7 @@ fun TalkView(
     modifier: Modifier = Modifier,
     isBookmarked: Boolean = false,
     onBookmarkClick: (() -> Unit)? = null,
+    onIconClick: (() -> Unit)? = null,
 ) {
     val avatar = characterMap[talk.avatarId]?.avatar
     val faceIcon = if (talk.talkType == TalkType.GRAVE) {
@@ -82,6 +83,11 @@ fun TalkView(
                 Spacer(Modifier.width(4.dp))
             }
             Text(avatar?.fullName ?: talk.xname, color = MoltonfColors.avatarName, style = MaterialTheme.typography.labelMedium)
+            val speechCount = talkMap.getSpeechCount(day, talk.elementId)
+            if (speechCount != null) {
+                Spacer(Modifier.width(4.dp))
+                Text("($speechCount)", color = MoltonfColors.talkTime, style = MaterialTheme.typography.labelSmall)
+            }
             Spacer(Modifier.width(4.dp))
             Text(timeString(day, talk.time), color = MoltonfColors.talkTime, style = MaterialTheme.typography.labelSmall)
             if (onBookmarkClick != null) {
@@ -98,7 +104,10 @@ fun TalkView(
             FaceIconImage(
                 icon = faceIcon,
                 contentDescription = avatar?.shortName,
-                modifier = Modifier.size(40.dp).clip(CircleShape),
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .then(if (onIconClick != null) Modifier.clickable(onClick = onIconClick) else Modifier),
             )
             Spacer(Modifier.width(8.dp))
             TalkMessageText(

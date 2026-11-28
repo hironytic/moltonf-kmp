@@ -503,6 +503,9 @@ private fun TalkTab(
                                     it.bookmark.day == flat.entry.day && it.bookmark.elementId == flat.entry.talk.elementId
                                 },
                                 onBookmarkClick = { onStarClick(flat.entry.day, flat.entry.talk.elementId) },
+                                onIconClick = {
+                                    viewModel.closeThreadEntry(state.currentDay, thread.talk, flat.path)
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(MoltonfColors.linkedTalkBackground)
