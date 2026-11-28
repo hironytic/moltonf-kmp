@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -280,6 +281,7 @@ private fun TalkTab(
     var bookmarkTarget by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var bookmarkMenuTarget by remember { mutableStateOf<Bookmark?>(null) }
     var bookmarkEditTarget by remember { mutableStateOf<Bookmark?>(null) }
+    var bookmarkDeleteTarget by remember { mutableStateOf<Bookmark?>(null) }
     val onStarClick = { day: Int, elementId: String ->
         val existing = state.bookmarkItems.firstOrNull {
             it.bookmark.day == day && it.bookmark.elementId == elementId
@@ -602,12 +604,28 @@ private fun TalkTab(
                         bookmarkMenuTarget = null
                         viewModel.showBookmark(bookmark.id)
                     }) { Text("ブックマークを見る") }
+                    TextButton(
+                        onClick = {
+                            bookmarkMenuTarget = null
+                            bookmarkDeleteTarget = bookmark
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) { Text("ブックマークを削除") }
                 }
             },
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { bookmarkMenuTarget = null }) { Text("キャンセル") }
             },
+        )
+    }
+    bookmarkDeleteTarget?.let { bookmark ->
+        BookmarkDeleteDialog(
+            onConfirm = {
+                viewModel.removeBookmark(bookmark.id)
+                bookmarkDeleteTarget = null
+            },
+            onDismiss = { bookmarkDeleteTarget = null },
         )
     }
     bookmarkEditTarget?.let { bookmark ->

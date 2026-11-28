@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -154,22 +153,12 @@ fun BookmarkTab(
     }
 
     deleting?.let { bookmark ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("ブックマークを削除") },
-            text = { Text("このブックマークを削除しますか？コメントも削除され、元に戻せません。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.removeBookmark(bookmark.id)
-                        deleting = null
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("削除") }
+        BookmarkDeleteDialog(
+            onConfirm = {
+                viewModel.removeBookmark(bookmark.id)
+                deleting = null
             },
-            dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text("キャンセル") }
-            },
+            onDismiss = { deleting = null },
         )
     }
 }
