@@ -14,7 +14,9 @@ import com.hironytic.moltonfkmp.story.createCharacterMap
 import com.hironytic.moltonfkmp.story.createTalkMap
 import com.hironytic.moltonfkmp.story.nullTalkMap
 import com.hironytic.moltonfkmp.workspace.Bookmark
+import com.hironytic.moltonfkmp.workspace.MemoSection
 import com.hironytic.moltonfkmp.workspace.Workspace
+import com.hironytic.moltonfkmp.workspace.arrangeMemoSections
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,6 +62,12 @@ sealed interface WatchingUiState {
         val bookmarkItems: List<BookmarkItem>,
         /** Element IDs of the bookmarked talks on [currentDay]. */
         val bookmarkedElementIds: Set<String>,
+        /** The free-form consideration memo about the whole village. */
+        val memo: String,
+        /** Consideration memos about individual characters, keyed by avatar ID. */
+        val characterMemos: Map<String, String>,
+        /** The sections of character memos, holding every character of the story. */
+        val memoSections: List<MemoSection>,
     ) : WatchingUiState
 }
 
@@ -153,6 +161,9 @@ class WatchingViewModel(
             scrollTargetBookmarkId = scrollTargetBookmarkId,
             bookmarkItems = resolveBookmarks(currentStory, workspace.bookmarks),
             bookmarkedElementIds = workspace.bookmarks.filter { it.day == currentDay }.map { it.elementId }.toSet(),
+            memo = workspace.memo,
+            characterMemos = workspace.characterMemos,
+            memoSections = arrangeMemoSections(workspace.memoSections, currentStory.avatarList.map { it.avatarId }),
         )
     }
 
@@ -230,13 +241,23 @@ class WatchingViewModel(
         updateWorkspace { ws -> ws.copy(bookmarks = ws.bookmarks.filterNot { it.id == bookmarkId }) }
     }
 
-    val memo: String get() = workspace.memo
-
-    /** Saves the consideration memo. Not published to [uiState], so typing does not recompute the screen. */
-    fun updateMemo(memo: String) {
+    fun saveMemo(memo: String) {
         if (memo == workspace.memo) return
-        workspace = workspace.copy(memo = memo, lastModified = Clock.System.now())
-        persistWorkspace()
+        updateWorkspace { it.copy(memo = memo) }
+    }
+
+    /** Saves the memo about a character. An empty memo removes the entry. */
+    fun saveCharacterMemo(avatarId: String, memo: String) {
+        if (memo == workspace.characterMemos[avatarId].orEmpty()) return
+        updateWorkspace {
+            val memos = if (memo.isEmpty()) it.characterMemos - avatarId else it.characterMemos + (avatarId to memo)
+            it.copy(characterMemos = memos)
+        }
+    }
+
+    fun saveMemoSections(sections: List<MemoSection>) {
+        if (sections == workspace.memoSections) return
+        updateWorkspace { it.copy(memoSections = sections) }
     }
 
     fun changeDay(day: Int) {

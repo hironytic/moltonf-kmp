@@ -8,18 +8,20 @@ CREATE TABLE workspaceRecord (
   playerCharacter TEXT NOT NULL,
   bookmarks TEXT NOT NULL DEFAULT '[]',
   memo TEXT NOT NULL DEFAULT '',
+  characterMemos TEXT NOT NULL DEFAULT '{}',
+  memoSections TEXT NOT NULL DEFAULT '[]',
   lastModified INTEGER AS kotlin.time.Instant NOT NULL
 );
 
 CREATE INDEX workspaceRecord_lastModified ON workspaceRecord(lastModified);
 
 insertWorkspace:
-INSERT INTO workspaceRecord(id, name, storyId, currentDay, dayProgress, readPosition, playerCharacter, bookmarks, memo, lastModified)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO workspaceRecord(id, name, storyId, currentDay, dayProgress, readPosition, playerCharacter, bookmarks, memo, characterMemos, memoSections, lastModified)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateWorkspace:
 UPDATE workspaceRecord
-SET name = ?, storyId = ?, currentDay = ?, dayProgress = ?, readPosition = ?, playerCharacter = ?, bookmarks = ?, memo = ?, lastModified = ?
+SET name = ?, storyId = ?, currentDay = ?, dayProgress = ?, readPosition = ?, playerCharacter = ?, bookmarks = ?, memo = ?, characterMemos = ?, memoSections = ?, lastModified = ?
 WHERE id = ?;
 
 deleteWorkspaceById:
