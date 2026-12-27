@@ -2,6 +2,7 @@ package com.hironytic.moltonfkmp.storage
 
 import com.hironytic.moltonfkmp.story.Story
 import com.hironytic.moltonfkmp.workspace.Bookmark
+import com.hironytic.moltonfkmp.workspace.MemoSection
 import com.hironytic.moltonfkmp.workspace.Workspace
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -44,6 +45,7 @@ class WorkspaceStore(
                 bookmarks = json.encodeToString(emptyList<Bookmark>()),
                 memo = "",
                 characterMemos = json.encodeToString(emptyMap<String, String>()),
+                memoSections = json.encodeToString(emptyList<MemoSection>()),
                 lastModified = workspace.lastModified,
             )
             Workspace(
@@ -70,6 +72,7 @@ class WorkspaceStore(
             bookmarks = json.encodeToString(workspace.bookmarks),
             memo = workspace.memo,
             characterMemos = json.encodeToString(workspace.characterMemos),
+            memoSections = json.encodeToString(workspace.memoSections),
             lastModified = workspace.lastModified,
             id = workspace.id,
         )
@@ -109,6 +112,7 @@ class WorkspaceStore(
         bookmarks = json.decodeFromString(bookmarks),
         memo = memo,
         characterMemos = json.decodeFromString(characterMemos),
+        memoSections = json.decodeFromString(memoSections),
         lastModified = lastModified,
     )
 }

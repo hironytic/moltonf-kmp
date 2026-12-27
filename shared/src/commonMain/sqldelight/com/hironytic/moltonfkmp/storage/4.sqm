@@ -1,0 +1,2 @@
+-- Version 4 -> 5: add the grouping and order of the character memos (JSON) to a workspace.
+ALTER TABLE workspaceRecord ADD COLUMN memoSections TEXT NOT NULL DEFAULT '[]';

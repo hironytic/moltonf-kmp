@@ -17,5 +17,7 @@ data class Workspace(
     val memo: String = "",
     /** Consideration memos about individual characters, keyed by avatar ID. */
     val characterMemos: Map<String, String> = emptyMap(),
+    /** How the character memos are grouped and ordered; see [arrangeMemoSections]. */
+    val memoSections: List<MemoSection> = emptyList(),
     val lastModified: Instant,
 )

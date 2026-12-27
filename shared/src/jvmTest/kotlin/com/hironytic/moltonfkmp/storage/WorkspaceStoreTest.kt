@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.hironytic.moltonfkmp.story.Avatar
 import com.hironytic.moltonfkmp.story.Story
 import com.hironytic.moltonfkmp.workspace.Bookmark
+import com.hironytic.moltonfkmp.workspace.MemoSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -111,11 +112,13 @@ class WorkspaceStoreTest {
         assertEquals(emptyList(), store.getWorkspace(workspace.id)?.bookmarks)
         assertEquals("", store.getWorkspace(workspace.id)?.memo)
         assertEquals(emptyMap(), store.getWorkspace(workspace.id)?.characterMemos)
+        assertEquals(emptyList(), store.getWorkspace(workspace.id)?.memoSections)
 
         val updated = workspace.copy(
             bookmarks = listOf(Bookmark(id = "b1", day = 1, elementId = "e1", comment = "気になる")),
             memo = "考察メモ\n2行目",
             characterMemos = mapOf("gerd" to "村人らしい\n2行目"),
+            memoSections = listOf(MemoSection(id = "s1", name = "白", avatarIds = listOf("gerd"))),
         )
         store.update(updated)
 
@@ -152,6 +155,7 @@ class DatabaseMigrationTest {
             assertEquals(emptyList(), workspace?.bookmarks)
             assertEquals("", workspace?.memo)
             assertEquals(emptyMap(), workspace?.characterMemos)
+            assertEquals(emptyList(), workspace?.memoSections)
             assertEquals(2, workspace?.dayProgress)
             driver.close()
         } finally {

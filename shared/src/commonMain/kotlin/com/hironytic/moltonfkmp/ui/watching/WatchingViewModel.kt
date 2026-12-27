@@ -14,7 +14,9 @@ import com.hironytic.moltonfkmp.story.createCharacterMap
 import com.hironytic.moltonfkmp.story.createTalkMap
 import com.hironytic.moltonfkmp.story.nullTalkMap
 import com.hironytic.moltonfkmp.workspace.Bookmark
+import com.hironytic.moltonfkmp.workspace.MemoSection
 import com.hironytic.moltonfkmp.workspace.Workspace
+import com.hironytic.moltonfkmp.workspace.arrangeMemoSections
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +66,8 @@ sealed interface WatchingUiState {
         val memo: String,
         /** Consideration memos about individual characters, keyed by avatar ID. */
         val characterMemos: Map<String, String>,
+        /** The sections of character memos, holding every character of the story. */
+        val memoSections: List<MemoSection>,
     ) : WatchingUiState
 }
 
@@ -159,6 +163,7 @@ class WatchingViewModel(
             bookmarkedElementIds = workspace.bookmarks.filter { it.day == currentDay }.map { it.elementId }.toSet(),
             memo = workspace.memo,
             characterMemos = workspace.characterMemos,
+            memoSections = arrangeMemoSections(workspace.memoSections, currentStory.avatarList.map { it.avatarId }),
         )
     }
 
@@ -248,6 +253,11 @@ class WatchingViewModel(
             val memos = if (memo.isEmpty()) it.characterMemos - avatarId else it.characterMemos + (avatarId to memo)
             it.copy(characterMemos = memos)
         }
+    }
+
+    fun saveMemoSections(sections: List<MemoSection>) {
+        if (sections == workspace.memoSections) return
+        updateWorkspace { it.copy(memoSections = sections) }
     }
 
     fun changeDay(day: Int) {
