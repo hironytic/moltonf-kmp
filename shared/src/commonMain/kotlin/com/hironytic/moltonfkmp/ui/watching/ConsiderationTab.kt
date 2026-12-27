@@ -48,6 +48,8 @@ import com.hironytic.moltonfkmp.workspace.toMemoEntries
 import kotlin.uuid.Uuid
 import moltonf_kmp.shared.generated.resources.Res
 import moltonf_kmp.shared.generated.resources.ic_drag_handle
+import moltonf_kmp.shared.generated.resources.ic_keyboard_arrow_down
+import moltonf_kmp.shared.generated.resources.ic_keyboard_arrow_up
 import moltonf_kmp.shared.generated.resources.ic_more_vert
 import org.jetbrains.compose.resources.painterResource
 import sh.calvin.reorderable.ReorderableItem
@@ -145,6 +147,12 @@ fun ConsiderationTab(
                         MemoSectionHeader(
                             name = section.displayName,
                             count = section.avatarIds.size,
+                            collapsed = section.collapsed,
+                            onToggleCollapsed = {
+                                viewModel.saveMemoSections(
+                                    sections.map { if (it.id == section.id) it.copy(collapsed = !it.collapsed) else it },
+                                )
+                            },
                             canRename = section.id != DEFAULT_MEMO_SECTION_ID,
                             canMoveUp = index > 0,
                             canMoveDown = index < sections.lastIndex,
@@ -253,6 +261,8 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 private fun MemoSectionHeader(
     name: String,
     count: Int,
+    collapsed: Boolean,
+    onToggleCollapsed: () -> Unit,
     canRename: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -263,12 +273,28 @@ private fun MemoSectionHeader(
 ) {
     Column(modifier = Modifier.padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "$name（$count）",
-                color = MaterialTheme.colorScheme.inverseSurface,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
+            // Tapping the name or the arrow collapses or expands the section.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clickable(onClickLabel = if (collapsed) "開く" else "折りたたむ", onClick = onToggleCollapsed),
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (collapsed) Res.drawable.ic_keyboard_arrow_down else Res.drawable.ic_keyboard_arrow_up,
+                    ),
+                    contentDescription = if (collapsed) "折りたたみ中" else "展開中",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "$name（$count）",
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
             // The default section cannot be renamed or deleted, so it has a menu only if it can be moved.
             if (canRename || canMoveUp || canMoveDown) {
                 OverflowMenu(contentDescription = "${name}の操作") { close ->

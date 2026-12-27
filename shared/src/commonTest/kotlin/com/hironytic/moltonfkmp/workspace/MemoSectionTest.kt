@@ -56,6 +56,24 @@ class MemoSectionTest {
     }
 
     @Test
+    fun moveCharacterPastACollapsedSection() {
+        val s = sections("" to "a", "s" to "b", "t" to "c").map { if (it.id == "s") it.copy(collapsed = true) else it }
+        // It does not enter the collapsed section, whose characters stay, but passes over it.
+        assertEquals(listOf("" to "", "s" to "b", "t" to "a c"), moveCharacter(s, "a", MemoEntry.Header("s")).members())
+        assertEquals(listOf("" to "", "s" to "b", "t" to "a c"), moveCharacter(s, "a", MemoEntry.Header("t")).members())
+        // Moving up onto its heading goes to the section before it.
+        assertEquals(listOf("" to "a c", "s" to "b", "t" to ""), moveCharacter(s, "c", MemoEntry.Header("s")).members())
+        // Also when moved just above its own heading.
+        assertEquals(listOf("" to "a c", "s" to "b", "t" to ""), moveCharacter(s, "c", MemoEntry.Header("t")).members())
+    }
+
+    @Test
+    fun moveCharacterStaysIfOnlyCollapsedSectionsAreAhead() {
+        val s = sections("" to "a", "s" to "b").map { if (it.id == "s") it.copy(collapsed = true) else it }
+        assertEquals(s, moveCharacter(s, "a", MemoEntry.Header("s")))
+    }
+
+    @Test
     fun moveSection() {
         val s = sections("" to "a", "s" to "b")
         assertEquals(listOf("s" to "b", "" to "a"), moveMemoSection(s, "s", -1).members())
