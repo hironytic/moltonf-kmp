@@ -90,9 +90,9 @@ private fun entryOf(key: Any): MemoEntry? {
 }
 
 /**
- * The consideration screen: a memo for each character, grouped into user-made sections, followed by
- * the free-form consideration memo and the user-made tables. Tapping a memo opens a dialog to edit
- * it. Characters are reordered, also across sections, by dragging their handles.
+ * The consideration screen: the user-made tables, a memo for each character, grouped into user-made
+ * sections, and the free-form memo about anything else. Tapping a memo opens a dialog to edit it.
+ * Characters are reordered, also across sections, by dragging their handles.
  */
 @Composable
 fun ConsiderationTab(
@@ -119,16 +119,15 @@ fun ConsiderationTab(
         draggedSections = null
     }
     val avatars = remember(state.story) { state.story.avatarList.associateBy { it.avatarId } }
-    val memoEntries = sections.toMemoEntries()
 
     var tableDialog by rememberTableDialog()
     // The table which has just been added, to be scrolled into view.
     var addedTableId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(addedTableId, state.considerationTables) {
         val index = state.considerationTables.indexOfFirst { it.id == addedTableId }
-        // Preceded by the character memos with their title, the memo with its title, and the title of the tables.
+        // Preceded by the title of the tables.
         if (index >= 0) {
-            listState.animateScrollToItem(1 + memoEntries.size + 2 + 1 + index)
+            listState.animateScrollToItem(1 + index)
             addedTableId = null
         }
     }
@@ -145,7 +144,30 @@ fun ConsiderationTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                SectionTitle("キャラクター別メモ")
+                SectionTitle("表")
+                NeutralOutlinedButton(
+                    onClick = { tableDialog = TableDialog.Add },
+                    compact = true,
+                    text = "表を追加",
+                )
+            }
+        }
+        items(state.considerationTables, key = { TABLE_KEY_PREFIX + it.id }) { table ->
+            ConsiderationTableView(
+                table = table,
+                story = state.story,
+                avatars = avatars,
+                onAddRow = { viewModel.updateConsiderationTable(table.id) { it.copy(rows = it.rows + newTableRow()) } },
+                onOpenDialog = { tableDialog = it },
+            )
+        }
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            ) {
+                SectionTitle("人物のメモ")
                 NeutralOutlinedButton(
                     onClick = { sectionDialog = SectionDialog.Add },
                     compact = true,
@@ -153,7 +175,7 @@ fun ConsiderationTab(
                 )
             }
         }
-        items(memoEntries, key = { keyOf(it) }) { entry ->
+        items(sections.toMemoEntries(), key = { keyOf(it) }) { entry ->
             // Headings are reorderable items too, so that characters can be dropped onto them.
             ReorderableItem(reorderableState, key = keyOf(entry)) { isDragging ->
                 when (entry) {
@@ -201,35 +223,12 @@ fun ConsiderationTab(
                 }
             }
         }
-        item { SectionTitle("考察メモ", Modifier.padding(top = 16.dp)) }
+        item { SectionTitle("その他のメモ", Modifier.padding(top = 16.dp)) }
         item {
             MemoBox(
                 memo = state.memo,
                 onClick = { editingTarget = VILLAGE_MEMO_TARGET },
                 modifier = Modifier.heightIn(min = 96.dp),
-            )
-        }
-        item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            ) {
-                SectionTitle("表")
-                NeutralOutlinedButton(
-                    onClick = { tableDialog = TableDialog.Add },
-                    compact = true,
-                    text = "表を追加",
-                )
-            }
-        }
-        items(state.considerationTables, key = { TABLE_KEY_PREFIX + it.id }) { table ->
-            ConsiderationTableView(
-                table = table,
-                story = state.story,
-                avatars = avatars,
-                onAddRow = { viewModel.updateConsiderationTable(table.id) { it.copy(rows = it.rows + newTableRow()) } },
-                onOpenDialog = { tableDialog = it },
             )
         }
     }
@@ -284,7 +283,7 @@ fun ConsiderationTab(
         val isVillageMemo = target == VILLAGE_MEMO_TARGET
         MemoEditDialog(
             title = if (isVillageMemo) {
-                "考察メモ"
+                "その他のメモ"
             } else {
                 state.story.avatarList.firstOrNull { it.avatarId == target }?.fullName.orEmpty()
             },
