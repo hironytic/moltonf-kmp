@@ -43,6 +43,7 @@ class WorkspaceStore(
                 playerCharacter = workspace.playerCharacter,
                 bookmarks = json.encodeToString(emptyList<Bookmark>()),
                 memo = "",
+                characterMemos = json.encodeToString(emptyMap<String, String>()),
                 lastModified = workspace.lastModified,
             )
             Workspace(
@@ -68,6 +69,7 @@ class WorkspaceStore(
             playerCharacter = workspace.playerCharacter,
             bookmarks = json.encodeToString(workspace.bookmarks),
             memo = workspace.memo,
+            characterMemos = json.encodeToString(workspace.characterMemos),
             lastModified = workspace.lastModified,
             id = workspace.id,
         )
@@ -106,6 +108,7 @@ class WorkspaceStore(
         playerCharacter = playerCharacter,
         bookmarks = json.decodeFromString(bookmarks),
         memo = memo,
+        characterMemos = json.decodeFromString(characterMemos),
         lastModified = lastModified,
     )
 }

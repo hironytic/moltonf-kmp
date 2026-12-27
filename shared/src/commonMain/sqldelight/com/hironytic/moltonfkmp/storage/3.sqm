@@ -1,0 +1,2 @@
+-- Version 3 -> 4: add the consideration memos about individual characters (JSON) to a workspace.
+ALTER TABLE workspaceRecord ADD COLUMN characterMemos TEXT NOT NULL DEFAULT '{}';

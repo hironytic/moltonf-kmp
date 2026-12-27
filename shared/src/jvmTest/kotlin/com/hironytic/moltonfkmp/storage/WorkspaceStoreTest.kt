@@ -110,10 +110,12 @@ class WorkspaceStoreTest {
         )
         assertEquals(emptyList(), store.getWorkspace(workspace.id)?.bookmarks)
         assertEquals("", store.getWorkspace(workspace.id)?.memo)
+        assertEquals(emptyMap(), store.getWorkspace(workspace.id)?.characterMemos)
 
         val updated = workspace.copy(
             bookmarks = listOf(Bookmark(id = "b1", day = 1, elementId = "e1", comment = "気になる")),
             memo = "考察メモ\n2行目",
+            characterMemos = mapOf("gerd" to "村人らしい\n2行目"),
         )
         store.update(updated)
 
@@ -149,6 +151,7 @@ class DatabaseMigrationTest {
             assertEquals(0, workspace?.readPosition)
             assertEquals(emptyList(), workspace?.bookmarks)
             assertEquals("", workspace?.memo)
+            assertEquals(emptyMap(), workspace?.characterMemos)
             assertEquals(2, workspace?.dayProgress)
             driver.close()
         } finally {

@@ -15,5 +15,7 @@ data class Workspace(
     val playerCharacter: String,
     val bookmarks: List<Bookmark> = emptyList(),
     val memo: String = "",
+    /** Consideration memos about individual characters, keyed by avatar ID. */
+    val characterMemos: Map<String, String> = emptyMap(),
     val lastModified: Instant,
 )

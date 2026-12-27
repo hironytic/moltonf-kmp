@@ -163,7 +163,7 @@ fun WatchingScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                         // The bottom bar's inset is already applied above, so only the part of the
-                        // keyboard that goes beyond it pushes the content up (e.g. the memo field).
+                        // keyboard that goes beyond it pushes the content up.
                         .consumeWindowInsets(innerPadding)
                         .imePadding(),
                 ) {
@@ -180,7 +180,7 @@ fun WatchingScreen(
                             modifier = Modifier.weight(1f),
                         )
                         WatchingTab.BOOKMARK -> BookmarkTab(state, viewModel, Modifier.weight(1f))
-                        WatchingTab.CONSIDERATION -> ConsiderationTab(viewModel, Modifier.weight(1f))
+                        WatchingTab.CONSIDERATION -> ConsiderationTab(state, viewModel, Modifier.weight(1f))
                     }
                 }
             }
