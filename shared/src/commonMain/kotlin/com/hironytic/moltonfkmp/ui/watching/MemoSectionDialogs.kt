@@ -53,10 +53,26 @@ fun SectionDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    DeleteConfirmDialog(
+        title = "セクションを削除",
+        message = "「$name」を削除しますか？中のキャラクターは「未分類」に移り、メモは残ります。",
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+/** Confirmation dialog shown before deleting something. */
+@Composable
+fun DeleteConfirmDialog(
+    title: String,
+    message: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("セクションを削除") },
-        text = { Text("「$name」を削除しますか？中のキャラクターは「未分類」に移り、メモは残ります。") },
+        title = { Text(title) },
+        text = { Text(message) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
