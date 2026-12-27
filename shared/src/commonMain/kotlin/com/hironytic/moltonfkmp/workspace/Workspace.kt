@@ -19,5 +19,6 @@ data class Workspace(
     val characterMemos: Map<String, String> = emptyMap(),
     /** How the character memos are grouped and ordered; see [arrangeMemoSections]. */
     val memoSections: List<MemoSection> = emptyList(),
+    val considerationTables: List<ConsiderationTable> = emptyList(),
     val lastModified: Instant,
 )

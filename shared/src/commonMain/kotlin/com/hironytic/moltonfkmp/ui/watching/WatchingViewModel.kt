@@ -14,9 +14,11 @@ import com.hironytic.moltonfkmp.story.createCharacterMap
 import com.hironytic.moltonfkmp.story.createTalkMap
 import com.hironytic.moltonfkmp.story.nullTalkMap
 import com.hironytic.moltonfkmp.workspace.Bookmark
+import com.hironytic.moltonfkmp.workspace.ConsiderationTable
 import com.hironytic.moltonfkmp.workspace.MemoSection
 import com.hironytic.moltonfkmp.workspace.Workspace
 import com.hironytic.moltonfkmp.workspace.arrangeMemoSections
+import com.hironytic.moltonfkmp.workspace.newConsiderationTable
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,6 +70,7 @@ sealed interface WatchingUiState {
         val characterMemos: Map<String, String>,
         /** The sections of character memos, holding every character of the story. */
         val memoSections: List<MemoSection>,
+        val considerationTables: List<ConsiderationTable>,
     ) : WatchingUiState
 }
 
@@ -164,6 +167,7 @@ class WatchingViewModel(
             memo = workspace.memo,
             characterMemos = workspace.characterMemos,
             memoSections = arrangeMemoSections(workspace.memoSections, currentStory.avatarList.map { it.avatarId }),
+            considerationTables = workspace.considerationTables,
         )
     }
 
@@ -258,6 +262,23 @@ class WatchingViewModel(
     fun saveMemoSections(sections: List<MemoSection>) {
         if (sections == workspace.memoSections) return
         updateWorkspace { it.copy(memoSections = sections) }
+    }
+
+    /** Adds a table with one empty row after the existing ones and returns its ID. */
+    fun addConsiderationTable(title: String): String {
+        val table = newConsiderationTable(title, story?.avatarList.orEmpty().map { it.avatarId })
+        updateWorkspace { it.copy(considerationTables = it.considerationTables + table) }
+        return table.id
+    }
+
+    fun updateConsiderationTable(tableId: String, update: (ConsiderationTable) -> ConsiderationTable) {
+        val tables = workspace.considerationTables.map { if (it.id == tableId) update(it) else it }
+        if (tables == workspace.considerationTables) return
+        updateWorkspace { it.copy(considerationTables = tables) }
+    }
+
+    fun removeConsiderationTable(tableId: String) {
+        updateWorkspace { ws -> ws.copy(considerationTables = ws.considerationTables.filterNot { it.id == tableId }) }
     }
 
     fun changeDay(day: Int) {

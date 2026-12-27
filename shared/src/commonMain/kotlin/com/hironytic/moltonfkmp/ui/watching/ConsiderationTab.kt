@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import com.hironytic.moltonfkmp.workspace.MemoSection
 import com.hironytic.moltonfkmp.workspace.moveCharacter
 import com.hironytic.moltonfkmp.workspace.moveCharacterToSection
 import com.hironytic.moltonfkmp.workspace.moveMemoSection
+import com.hironytic.moltonfkmp.workspace.newTableRow
 import com.hironytic.moltonfkmp.workspace.removeMemoSection
 import com.hironytic.moltonfkmp.workspace.toMemoEntries
 import kotlin.uuid.Uuid
@@ -70,6 +72,7 @@ private val MemoSection.displayName: String
 
 private const val HEADER_KEY_PREFIX = "section:"
 private const val CHARACTER_KEY_PREFIX = "character:"
+private const val TABLE_KEY_PREFIX = "table:"
 
 private fun keyOf(entry: MemoEntry): String = when (entry) {
     is MemoEntry.Header -> HEADER_KEY_PREFIX + entry.sectionId
@@ -87,9 +90,9 @@ private fun entryOf(key: Any): MemoEntry? {
 }
 
 /**
- * The consideration screen: a memo for each character, grouped into user-made sections, followed by
- * the free-form consideration memo. Tapping a memo opens a dialog to edit it. Characters are
- * reordered, also across sections, by dragging their handles.
+ * The consideration screen: the user-made tables, a memo for each character, grouped into user-made
+ * sections, and the free-form memo about anything else. Tapping a memo opens a dialog to edit it.
+ * Characters are reordered, also across sections, by dragging their handles.
  */
 @Composable
 fun ConsiderationTab(
@@ -115,7 +118,19 @@ fun ConsiderationTab(
         draggedSections?.let(viewModel::saveMemoSections)
         draggedSections = null
     }
-    val avatars = state.story.avatarList.associateBy { it.avatarId }
+    val avatars = remember(state.story) { state.story.avatarList.associateBy { it.avatarId } }
+
+    var tableDialog by rememberTableDialog()
+    // The table which has just been added, to be scrolled into view.
+    var addedTableId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(addedTableId, state.considerationTables) {
+        val index = state.considerationTables.indexOfFirst { it.id == addedTableId }
+        // Preceded by the title of the tables.
+        if (index >= 0) {
+            listState.animateScrollToItem(1 + index)
+            addedTableId = null
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -129,7 +144,30 @@ fun ConsiderationTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                SectionTitle("キャラクター別メモ")
+                SectionTitle("表")
+                NeutralOutlinedButton(
+                    onClick = { tableDialog = TableDialog.Add },
+                    compact = true,
+                    text = "表を追加",
+                )
+            }
+        }
+        items(state.considerationTables, key = { TABLE_KEY_PREFIX + it.id }) { table ->
+            ConsiderationTableView(
+                table = table,
+                story = state.story,
+                avatars = avatars,
+                onAddRow = { viewModel.updateConsiderationTable(table.id) { it.copy(rows = it.rows + newTableRow()) } },
+                onOpenDialog = { tableDialog = it },
+            )
+        }
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            ) {
+                SectionTitle("人物のメモ")
                 NeutralOutlinedButton(
                     onClick = { sectionDialog = SectionDialog.Add },
                     compact = true,
@@ -185,7 +223,7 @@ fun ConsiderationTab(
                 }
             }
         }
-        item { SectionTitle("考察メモ", Modifier.padding(top = 16.dp)) }
+        item { SectionTitle("その他のメモ", Modifier.padding(top = 16.dp)) }
         item {
             MemoBox(
                 memo = state.memo,
@@ -193,6 +231,18 @@ fun ConsiderationTab(
                 modifier = Modifier.heightIn(min = 96.dp),
             )
         }
+    }
+
+    tableDialog?.let { dialog ->
+        TableDialogs(
+            dialog = dialog,
+            state = state,
+            avatars = avatars,
+            onAddTable = { addedTableId = viewModel.addConsiderationTable(it) },
+            onUpdateTable = viewModel::updateConsiderationTable,
+            onRemoveTable = viewModel::removeConsiderationTable,
+            onChangeDialog = { tableDialog = it },
+        )
     }
 
     when (val dialog = sectionDialog) {
@@ -233,7 +283,7 @@ fun ConsiderationTab(
         val isVillageMemo = target == VILLAGE_MEMO_TARGET
         MemoEditDialog(
             title = if (isVillageMemo) {
-                "考察メモ"
+                "その他のメモ"
             } else {
                 state.story.avatarList.firstOrNull { it.avatarId == target }?.fullName.orEmpty()
             },
@@ -248,7 +298,7 @@ fun ConsiderationTab(
 }
 
 @Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.inverseSurface,
@@ -357,7 +407,7 @@ private fun CharacterMemo(
 
 /** A "more" button which opens a menu; [content] calls `close` to dismiss it. */
 @Composable
-private fun OverflowMenu(contentDescription: String, content: @Composable (close: () -> Unit) -> Unit) {
+internal fun OverflowMenu(contentDescription: String, content: @Composable (close: () -> Unit) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
